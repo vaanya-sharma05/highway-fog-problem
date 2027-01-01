@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HIGHWAY-SHIELD | NH-44 Fog Dispatch</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { margin: 0; background: #0f172a; color: white; font-family: sans-serif; }
+        #header { padding: 15px 25px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+        #map { height: calc(100vh - 70px); width: 100%; }
+        .badge { background: #ef4444; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+        .legend { background: rgba(15, 23, 42, 0.9); padding: 12px; border-radius: 8px; border: 1px solid #334155; color: #e2e8f0; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <div>
+            <h2 style="margin:0;">HIGHWAY-SHIELD</h2>
+            <small style="color:#94a3b8;">NH-44 (Srinagar → Kanyakumari) | Fog-Risk Dynamic Patrol Dispatch</small>
+        </div>
+        <div class="badge">25 Patrol Vans | Demo data (live nahi)</div>
+    </div>
+    <div id="map"></div>
+
+    <script>
+        const nodes = [{"name": "Srinagar", "lat": 34.084, "lon": 74.797, "km": 0, "risk": 60, "has_van": false}, {"name": "Anantnag", "lat": 33.731, "lon": 75.149, "km": 60, "risk": 55, "has_van": false}, {"name": "Qazigund", "lat": 33.59, "lon": 75.165, "km": 79, "risk": 65, "has_van": true}, {"name": "Banihal", "lat": 33.436, "lon": 75.194, "km": 99, "risk": 60, "has_van": false}, {"name": "Ramban", "lat": 33.243, "lon": 75.239, "km": 125, "risk": 55, "has_van": false}, {"name": "Udhampur", "lat": 32.924, "lon": 75.142, "km": 168, "risk": 45, "has_van": false}, {"name": "Jammu", "lat": 32.727, "lon": 74.857, "km": 209, "risk": 60, "has_van": true}, {"name": "Samba", "lat": 32.562, "lon": 75.12, "km": 245, "risk": 65, "has_van": false}, {"name": "Kathua", "lat": 32.37, "lon": 75.52, "km": 296, "risk": 65, "has_van": false}, {"name": "Pathankot", "lat": 32.264, "lon": 75.642, "km": 315, "risk": 70, "has_van": true}, {"name": "Mukerian", "lat": 31.951, "lon": 75.616, "km": 356, "risk": 75, "has_van": false}, {"name": "Jalandhar", "lat": 31.326, "lon": 75.576, "km": 438, "risk": 80, "has_van": false}, {"name": "Ludhiana", "lat": 30.901, "lon": 75.857, "km": 502, "risk": 85, "has_van": true}, {"name": "Khanna", "lat": 30.707, "lon": 76.217, "km": 550, "risk": 80, "has_van": false}, {"name": "Rajpura", "lat": 30.484, "lon": 76.594, "km": 602, "risk": 75, "has_van": false}, {"name": "Ambala", "lat": 30.34, "lon": 76.836, "km": 635, "risk": 90, "has_van": true}, {"name": "Kurukshetra", "lat": 29.97, "lon": 76.878, "km": 684, "risk": 85, "has_van": false}, {"name": "Karnal", "lat": 29.686, "lon": 76.991, "km": 723, "risk": 95, "has_van": true}, {"name": "Panipat", "lat": 29.391, "lon": 76.964, "km": 762, "risk": 80, "has_van": false}, {"name": "Sonipat", "lat": 28.995, "lon": 77.015, "km": 814, "risk": 75, "has_van": false}, {"name": "Delhi", "lat": 28.704, "lon": 77.102, "km": 853, "risk": 80, "has_van": true}, {"name": "Faridabad", "lat": 28.408, "lon": 77.318, "km": 899, "risk": 70, "has_van": true}, {"name": "Palwal", "lat": 28.144, "lon": 77.326, "km": 934, "risk": 70, "has_van": false}, {"name": "Mathura", "lat": 27.492, "lon": 77.674, "km": 1029, "risk": 75, "has_van": false}, {"name": "Agra", "lat": 27.177, "lon": 78.008, "km": 1085, "risk": 80, "has_van": true}, {"name": "Dholpur", "lat": 26.697, "lon": 77.893, "km": 1150, "risk": 60, "has_van": false}, {"name": "Morena", "lat": 26.497, "lon": 78.0, "km": 1179, "risk": 60, "has_van": true}, {"name": "Gwalior", "lat": 26.218, "lon": 78.183, "km": 1221, "risk": 65, "has_van": false}, {"name": "Jhansi", "lat": 25.448, "lon": 78.569, "km": 1332, "risk": 50, "has_van": true}, {"name": "Lalitpur", "lat": 24.69, "lon": 78.418, "km": 1433, "risk": 40, "has_van": true}, {"name": "Sagar", "lat": 23.839, "lon": 78.739, "km": 1551, "risk": 30, "has_van": true}, {"name": "Narsinghpur", "lat": 22.95, "lon": 79.19, "km": 1679, "risk": 25, "has_van": true}, {"name": "Seoni", "lat": 22.085, "lon": 79.55, "km": 1801, "risk": 30, "has_van": true}, {"name": "Nagpur", "lat": 21.146, "lon": 79.088, "km": 1936, "risk": 30, "has_van": true}, {"name": "Hinganghat", "lat": 20.549, "lon": 78.839, "km": 2020, "risk": 20, "has_van": false}, {"name": "Adilabad", "lat": 19.664, "lon": 78.532, "km": 2142, "risk": 20, "has_van": true}, {"name": "Nirmal", "lat": 19.096, "lon": 78.344, "km": 2220, "risk": 20, "has_van": false}, {"name": "Kamareddy", "lat": 18.32, "lon": 78.337, "km": 2322, "risk": 15, "has_van": true}, {"name": "Hyderabad", "lat": 17.385, "lon": 78.487, "km": 2446, "risk": 15, "has_van": true}, {"name": "Jadcherla", "lat": 16.765, "lon": 78.138, "km": 2538, "risk": 15, "has_van": false}, {"name": "Kurnool", "lat": 15.828, "lon": 78.037, "km": 2661, "risk": 15, "has_van": true}, {"name": "Anantapur", "lat": 14.682, "lon": 77.601, "km": 2821, "risk": 10, "has_van": true}, {"name": "Chikkaballapur", "lat": 13.435, "lon": 77.728, "km": 2986, "risk": 20, "has_van": false}, {"name": "Bengaluru", "lat": 12.972, "lon": 77.595, "km": 3049, "risk": 15, "has_van": true}, {"name": "Krishnagiri", "lat": 12.519, "lon": 78.214, "km": 3147, "risk": 15, "has_van": false}, {"name": "Dharmapuri", "lat": 12.121, "lon": 78.158, "km": 3200, "risk": 10, "has_van": false}, {"name": "Salem", "lat": 11.664, "lon": 78.146, "km": 3260, "risk": 10, "has_van": true}, {"name": "Karur", "lat": 10.96, "lon": 78.077, "km": 3353, "risk": 10, "has_van": false}, {"name": "Dindigul", "lat": 10.367, "lon": 77.98, "km": 3431, "risk": 10, "has_van": false}, {"name": "Madurai", "lat": 9.925, "lon": 78.12, "km": 3492, "risk": 10, "has_van": true}, {"name": "Virudhunagar", "lat": 9.568, "lon": 77.962, "km": 3543, "risk": 10, "has_van": false}, {"name": "Tirunelveli", "lat": 8.714, "lon": 77.757, "km": 3658, "risk": 10, "has_van": true}, {"name": "Kanyakumari", "lat": 8.088, "lon": 77.538, "km": 3745, "risk": 10, "has_van": false}];
+
+        // Poora NH-44 dikhao
+        const map = L.map('map').fitBounds(nodes.map(n => [n.lat, n.lon]));
+
+        // Dark mode free map tiles (CartoDB Dark Matter)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }).addTo(map);
+
+        // NH-44 line draw karo
+        const routeCoords = nodes.map(n => [n.lat, n.lon]);
+        L.polyline(routeCoords, { color: '#38bdf8', weight: 3, opacity: 0.7 }).addTo(map);
+
+        // Har jagah par circle aur Van marker lagao
+        nodes.forEach(node => {
+            const color = node.risk >= 80 ? '#ef4444' : (node.risk >= 50 ? '#f59e0b' : '#22c55e');
+
+            // Fog Risk Circle
+            L.circle([node.lat, node.lon], {
+                color: color,
+                fillColor: color,
+                fillOpacity: 0.35,
+                radius: 3000 + node.risk * 150  // jitna zyada risk, utna bada circle
+            }).addTo(map).bindPopup(`
+                <b>${node.name}</b><br>
+                KM Marker: ${node.km} km<br>
+                Fog Risk Score: <b>${node.risk}/100</b><br>
+                Patrol Van: ${node.has_van ? '<b>DEPLOYED HERE</b>' : 'Covered by nearest van'}
+            `);
+
+            // Agar yahan Patrol Van khadi hai to special white dot dikhao
+            if (node.has_van) {
+                L.circleMarker([node.lat, node.lon], {
+                    radius: 8,
+                    fillColor: '#ffffff',
+                    color: '#38bdf8',
+                    weight: 3,
+                    fillOpacity: 1
+                }).addTo(map).bindTooltip(`VAN: ${node.name}`, { permanent: false, direction: 'right' });
+            }
+        });
+
+        // Bottom-right Legend
+        const legend = L.control({ position: 'bottomright' });
+        legend.onAdd = function() {
+            const div = L.DomUtil.create('div', 'legend');
+            div.innerHTML = `
+                <b>Legend</b><br>
+                <span style="color:#ef4444;">●</span> High Fog Risk (80+)<br>
+                <span style="color:#f59e0b;">●</span> Medium Risk (50–79)<br>
+                <span style="color:#22c55e;">●</span> Low Risk (&lt;50)<br>
+                <span style="color:#38bdf8;">◉</span> Deployed Patrol Van
+            `;
+            return div;
+        };
+        legend.addTo(map);
+    </script>
+</body>
+</html>
